@@ -4,7 +4,7 @@
   <coder>Aniol</coder>
   <version>1.0.0</version>
   <release_date>20260826</release_date>
-  <short_description>Synchronize the News and Forecast WC24 clock</short_description>
-  <long_description>Checks the required service domains, obtains validated network time, and safely synchronizes the WiiConnect24 clock used by the News and Forecast Channels. It does not reset the console, delete channels, or change system settings.</long_description>
+  <short_description>Repair the internal News and Forecast WC24 clock</short_description>
+  <long_description>Synchronizes the internal WC24/KD time state used by the News and Forecast Channels with validated network time. This clock state is separate from the date and time displayed in Wii Settings.</long_description>
   <no_ios_reload/>
 </app>

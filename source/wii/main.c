@@ -51,21 +51,21 @@ int main(void) {
     for (i = 0; i < 3; i++) prerequisites.dns_ok[i] = 1;
     puts("OK");
 
-    printf("Synchronizing WC24 clock... ");
+    printf("Synchronizing internal WC24 clock... ");
     fflush(stdout);
     if (wf_get_validated_utc(&utc_seconds) < 0)
         return fail("Could not obtain network time.");
     prerequisites.sntp_ok = 1;
     if (wf_clock_preflight(utc_seconds) < 0)
-        return fail("Console clock is outside the safe range.");
+        return fail("RTC validation failed.");
     prerequisites.rtc_ok = 1;
     prerequisites.clock_safe = 1;
     if (!wf_should_apply_fix(&prerequisites))
-        return fail("Safety checks did not pass.");
+        return fail("Required checks failed.");
     if (wf_apply_clock_fix(utc_seconds) < 0)
-        return fail("Clock update failed.");
+        return fail("WC24 clock update failed.");
     puts("DONE\n");
-    puts("News and Forecast clock data synchronized.");
+    puts("Internal News/Forecast clock synchronized.");
     return_to_loader();
     return 0;
 }

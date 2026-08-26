@@ -1,16 +1,14 @@
 # WC24 Clock Fix
 
-WC24 Clock Fix is a small Wii Homebrew utility that synchronizes the internal WiiConnect24 clock used by the News and Forecast Channels. It is intended to fix clock-related errors such as `NEWS000006` without a factory reset or deleting channel data.
+WC24 Clock Fix is a small Wii Homebrew utility that repairs the internal WC24/KD time state used by the News and Forecast Channels. This state is separate from the date and time displayed in Wii Settings. The app is intended for clock-related errors such as `NEWS000006`.
 
 The app automatically:
 
 1. Initializes the Wii network connection.
 2. Resolves `conntest.nintendowifi.net`, `news.wiilink.ca`, and `fore.wiilink24.com` using bounded UDP DNS queries.
 3. Obtains and validates UTC time using SNTP.
-4. Updates the WC24 universal time and raw RTC counter through `/dev/net/kd/time`.
-5. Verifies the result and returns to the Homebrew Channel after five seconds.
-
-It does not create reports, modify SYSCONF, reset the console, delete files, reinstall channels, or make HTTP requests.
+4. Sends the validated UTC time and current unadjusted hardware RTC counter to the WC24/KD time service.
+5. Reopens the service, verifies its universal time, and returns to the Homebrew Channel after five seconds.
 
 ## Installation
 
@@ -51,9 +49,11 @@ git push origin v1.1.0
 
 The workflow rejects malformed tags and tags that do not exactly match the version in `meta.xml`. A successful run publishes `WC24-Clock-Fix.zip` and `WC24-Clock-Fix.zip.sha256` in the corresponding GitHub release. The ZIP layout is suitable for an Open Shop Channel `github_release` source followed by a `contents.move` treatment from `WC24-Clock-Fix/` to `apps/wc24-clock-fix/`.
 
-## Safety
+## What it changes
 
-The clock update is attempted only after network initialization, all three service DNS checks, validated SNTP time, RTC access, and clock range validation succeed. DNS and SNTP use short timeouts, so an unavailable server cannot leave the app waiting indefinitely.
+The repair uses `/dev/net/kd/time` to set WC24 universal time and record the current raw hardware RTC counter as its timekeeping reference. KD derives the persistent offset used by WC24 from these values. The app reads the hardware counter but does not set it, and it does not change the date or time displayed in Wii Settings.
+
+The update runs only after all service DNS checks, validated SNTP time, RTC access, and clock range validation succeed. DNS and SNTP have short timeouts so unavailable services cannot leave the app waiting indefinitely.
 
 ## License
 
