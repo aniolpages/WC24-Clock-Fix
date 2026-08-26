@@ -1,0 +1,10 @@
+*.d
+*.o
+*.elf
+*.dol
+*.map
+build/
+dist/
+.DS_Store
+__pycache__/
+*.pyc

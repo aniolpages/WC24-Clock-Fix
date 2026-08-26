@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="48" viewBox="0 0 128 48">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24252a"/>
+      <stop offset="1" stop-color="#090a0d"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff3038"/>
+      <stop offset="1" stop-color="#b5000c"/>
+    </linearGradient>
+  </defs>
+  <rect x="0.5" y="0.5" width="127" height="47" rx="8" fill="url(#background)" stroke="#34363c"/>
+  <circle cx="64" cy="24" r="21.5" fill="#690009" opacity="0.75"/>
+  <circle cx="64" cy="23" r="20.5" fill="url(#rim)"/>
+  <circle cx="64" cy="23" r="16" fill="#fffdf8" stroke="#e7e1d9"/>
+  <g stroke="#25262a" stroke-width="1.6" stroke-linecap="round">
+    <path d="M64 9v3M64 34v3M50 23h3M75 23h3"/>
+    <path d="M57 10.9l1.5 2.6M69.5 32.5l1.5 2.6M51.9 16l2.6 1.5M73.5 28.5l2.6 1.5"/>
+    <path d="M51.9 30l2.6-1.5M73.5 17.5l2.6-1.5M57 35.1l1.5-2.6M69.5 13.5l1.5-2.6"/>
+  </g>
+  <g stroke="#202126" stroke-linecap="round">
+    <path d="M64 23l-7-5" stroke-width="3"/>
+    <path d="M64 23l9-6" stroke-width="2.2"/>
+  </g>
+  <circle cx="64" cy="23" r="2.2" fill="#202126"/>
+</svg>

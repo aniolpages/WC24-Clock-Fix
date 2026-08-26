@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and verify
+    runs-on: ubuntu-latest
+    container:
+      image: devkitpro/devkitppc:20260503@sha256:44cb1a920e1ec3ec7c06767493c3b85f8d643d6137cc4661f0201895ac6e4967
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install icon renderer
+        run: |
+          apt-get update
+          apt-get install --yes --no-install-recommends librsvg2-bin
+
+      - name: Validate tag and metadata version
+        run: python3 tools/release.py validate-tag "${GITHUB_REF_NAME}" meta.xml
+
+      - name: Build, test, audit, and package
+        run: |
+          make clean
+          make release-package
+
+      - name: Inspect release archive
+        run: |
+          unzip -t dist/release/WC24-Clock-Fix.zip
+          cd dist/release
+          sha256sum --check WC24-Clock-Fix.zip.sha256
+
+      - name: Upload verified release files
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: release-files
+          path: |
+            dist/release/WC24-Clock-Fix.zip
+            dist/release/WC24-Clock-Fix.zip.sha256
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish GitHub release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified release files
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: release-files
+          path: release
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            release/WC24-Clock-Fix.zip \
+            release/WC24-Clock-Fix.zip.sha256 \
+            --repo "${GITHUB_REPOSITORY}" \
+            --verify-tag \
+            --title "WC24 Clock Fix ${GITHUB_REF_NAME}" \
+            --generate-notes

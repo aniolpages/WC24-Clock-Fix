@@ -1,0 +1,47 @@
+ifeq ($(strip $(DEVKITPPC)),)
+$(error "Please set DEVKITPPC to the devkitPPC directory")
+endif
+
+export PATH := $(DEVKITPRO)/tools/bin:$(DEVKITPPC)/bin:$(PATH)
+
+include $(DEVKITPPC)/wii_rules
+
+TARGET := wc24-clock-fix
+BUILD := build/wii
+SOURCES := source/wii source/core
+INCLUDES := include
+CFILES := main.c network.c clock.c core.c dns.c
+
+CFLAGS := -O2 -std=gnu11 -Wall -Wextra -Werror -ffunction-sections \
+	-fdata-sections $(MACHDEP) $(INCLUDE)
+LD := $(CC)
+LDFLAGS := $(MACHDEP) -Wl,-Map,$(notdir $@).map,--gc-sections
+LIBS := -logc -lm
+
+ifneq ($(notdir $(BUILD)),$(notdir $(CURDIR)))
+export OUTPUT := $(CURDIR)/$(TARGET)
+export VPATH := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
+export DEPSDIR := $(CURDIR)/$(BUILD)
+export OFILES := $(CFILES:.c=.o)
+export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) \
+	-I$(CURDIR)/$(BUILD) -I$(LIBOGC_INC)
+export LIBPATHS := -L$(LIBOGC_LIB)
+
+.PHONY: all clean
+
+all: $(BUILD)
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile.wii
+
+$(BUILD):
+	@mkdir -p $@
+
+clean:
+	@rm -rf $(BUILD) $(TARGET).dol $(TARGET).elf
+else
+DEPENDS := $(OFILES:.o=.d)
+
+$(OUTPUT).dol: $(OUTPUT).elf
+$(OUTPUT).elf: $(OFILES)
+
+-include $(DEPENDS)
+endif
